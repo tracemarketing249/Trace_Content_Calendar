@@ -69,6 +69,8 @@ dt{color:var(--mut)}dd{margin:0;white-space:pre-line}
 .empty h2{color:var(--ink);font-size:28px;margin:0}
 .rep{padding:28px 0;border-bottom:1px solid var(--line)}
 .rep:first-child{padding-top:0}
+.rtop{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:8px;padding:14px 16px;background:var(--mist);border-radius:10px}.rtop p{margin:0;color:var(--mut)}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
 .rep>header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .rep h2{font-size:30px;margin:0}
 .btn{font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
@@ -223,10 +225,10 @@ function renderCalendar(){
 function renderReports(){
   const ms=months();
   if(!ms.length){$('#view').innerHTML=`<div class="empty"><h2>No reports yet</h2><p>Each month with entries gets its own report here, with views per post and a monthly total.</p><button class="btn pri add">Add an entry</button></div>`;return}
-  $('#view').innerHTML=ms.map(k=>{
+  $('#view').innerHTML=`<div class="rtop"><p>Download every month's report as one PDF, or use the PDF button on a single month.</p><button class="btn pri pdf" data-k="all">Download PDF</button></div>`+ms.map(k=>{
     const s=monthStats(k);const max=Math.max(1,...s.ps.map(p=>p.v||0));
     const top=s.wv.slice().sort((a,b)=>b.v-a.v)[0];
-    return `<section class="rep" id="r-${k}"><header><h2>${mName(k)}</h2><button class="btn cp" data-k="${k}">Copy table</button></header>
+    return `<section class="rep" id="r-${k}"><header><h2>${mName(k)}</h2><span class="acts2"><button class="btn pdf" data-k="${k}">PDF</button><button class="btn cp" data-k="${k}">Copy table</button></span></header>
     <div class="stats"><div><b>${s.ps.length}</b><span>entries</span></div><div><b>${s.pub}</b><span>published</span></div><div><b>${fmt(s.views)}</b><span>total views</span></div><div><b>${s.wv.length?fmt(Math.round(s.views/s.wv.length)):'—'}</b><span>avg views per post logged</span></div></div>
     <table class="stack"><thead><tr><th class="d">Date</th><th>Post</th><th>Channel</th><th>Status</th><th class="n">Views</th></tr></thead><tbody>
     ${s.ps.map(p=>{const d=pd(p.d);return `<tr><td class="d" data-l="Date">${d.getDate()} ${MON[d.getMonth()]}, ${DAY[d.getDay()]}</td><td data-l="Post">${esc(p.t)}</td><td data-l="Channel">${esc(p.ch)}</td><td data-l="Status"><span class="pill" style="--c:${SC[p.s]||'#6b7280'}">${esc(p.s)}</span></td><td class="n" data-l="Views">${p.v!=null?`<span class="vb"><i><b style="width:${p.v/max*100}%"></b></i>${fmt(p.v)}</span>`:'—'}</td></tr>`}).join('')}
@@ -283,6 +285,58 @@ function build(){
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
   return '<!DOCTYPE html>\n<html lang="en"><head>\n'+HEAD+'<style id="css">'+CSS+'</style></head><body>\n<div id="app"><p style="padding:40px;font-family:sans-serif">Loading calendar…</p></div>\n<script type="application/json" id="state">'+json+'</'+'script>\n<script id="main">'+MAIN+'</'+'script>\n</body></html>\n';
 }
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no({code:'lib'});document.head.appendChild(s)});
+async function getPdf(){
+  if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+  return window.jspdf.jsPDF;
+}
+async function makePdf(keys){
+  const J=await getPdf();const doc=new J({unit:'pt',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=40;
+  const grey=()=>doc.setTextColor(91,97,104),ink=()=>doc.setTextColor(11,11,16);
+  doc.setFillColor(0,168,98);doc.rect(0,0,W,8,'F');
+  let y=50;ink();doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Content calendar: monthly report',L,y);
+  y+=18;grey();doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text((keys.length>1?mName(keys[0])+' to '+mName(keys[keys.length-1]):mName(keys[0]))+'  |  Generated '+today(),L,y);
+  if(keys.length>1){const st=keys.map(monthStats);const tv=st.reduce((a,s)=>a+s.views,0),te=st.reduce((a,s)=>a+s.ps.length,0),tp=st.reduce((a,s)=>a+s.pub,0);
+    y+=16;doc.autoTable({startY:y,margin:{left:L,right:L},theme:'plain',head:[['Month','Entries','Published','Total views']],
+      body:keys.map((k,i)=>[mName(k),st[i].ps.length,st[i].pub,fmt(st[i].views)]),foot:[['All months',te,tp,fmt(tv)]],
+      styles:{fontSize:10,cellPadding:6,textColor:[11,11,16]},headStyles:{fillColor:[234,250,242],fontStyle:'bold'},footStyles:{fillColor:[234,250,242],fontStyle:'bold'},
+      columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},didParseCell:d=>{if(d.column.index>0&&d.section!=='body')d.cell.styles.halign='right'}});
+    y=doc.lastAutoTable.finalY;}
+  keys.forEach(k=>{
+    const s=monthStats(k);y+=34;if(y>H-140){doc.addPage();y=56}
+    ink();doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(mName(k),L,y);
+    y+=15;grey();doc.setFont('helvetica','normal');doc.setFontSize(10);
+    doc.text(`${s.ps.length} ${s.ps.length===1?'entry':'entries'}  |  ${s.pub} published  |  ${fmt(s.views)} total views  |  ${s.wv.length?fmt(Math.round(s.views/s.wv.length)):'-'} avg views per post logged`,L,y);
+    doc.autoTable({startY:y+10,margin:{left:L,right:L},theme:'plain',showFoot:'lastPage',
+      head:[['Date','Post','Category','Channels','Status','Views']],
+      body:s.ps.map(p=>{const d=pd(p.d);return[`${d.getDate()} ${MON[d.getMonth()]}, ${DAY[d.getDay()]}`,p.t,p.c||'-',p.ch||'-',p.s,p.v!=null?fmt(p.v):'-']}),
+      foot:[['','Total views','','','',fmt(s.views)]],
+      styles:{fontSize:9,cellPadding:5,textColor:[11,11,16],lineColor:[227,230,232],lineWidth:{bottom:.5}},
+      headStyles:{fillColor:[0,168,98],textColor:[11,11,16],fontStyle:'bold',lineWidth:0},footStyles:{fillColor:[234,250,242],fontStyle:'bold',lineWidth:0},
+      columnStyles:{0:{cellWidth:66},2:{cellWidth:72},3:{cellWidth:96},4:{cellWidth:62},5:{cellWidth:52,halign:'right'}},
+      didParseCell:d=>{if(d.column.index===5)d.cell.styles.halign='right'}});
+    y=doc.lastAutoTable.finalY;
+    const top=s.wv.slice().sort((a,b)=>b.v-a.v)[0];
+    if(top){y+=16;grey();doc.setFontSize(10);const ln=doc.splitTextToSize(`Top post: ${top.t} (${fmt(top.v)} views)`,W-2*L);doc.text(ln,L,y);y+=(ln.length-1)*12}
+  });
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);grey();doc.setFontSize(9);doc.text(`Page ${i} of ${n}`,W-L,H-24,{align:'right'})}
+  return doc;
+}
+async function downloadPdf(keys,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';let res='Downloaded';
+  try{
+    const doc=await makePdf(keys);
+    const name='Content report '+(keys.length===1?mShort(keys[0]):mShort(keys[0])+' to '+mShort(keys[keys.length-1]))+'.pdf';
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(dl)await dl.save({filename:name,data:doc.output('blob')});
+    else if(!window.claude)doc.save(name);
+    else throw{code:'unavailable'};
+  }catch(e){const c=e&&e.code;res=c==='declined'?'Cancelled':c==='host_unavailable'?'Open in a browser to save':c==='lib'?'Check your connection':'Couldn\'t create PDF'}
+  btn.textContent=res;setTimeout(()=>{btn.textContent=old;btn.disabled=false},2200);
+}
 function today(){const t=new Date();return `${t.getDate()} ${MON[t.getMonth()]} ${t.getFullYear()}`}
 const find=el=>S.posts.find(p=>p.id===+el.closest('.post').dataset.id);
 
@@ -298,6 +352,8 @@ document.addEventListener('click',e=>{
   if(go){const k=go.dataset.go;if(location.hash!=='#reports')location.hash='reports';else route();requestAnimationFrame(()=>document.getElementById('r-'+k)?.scrollIntoView({behavior:'smooth'}));return}
   const ch=t.closest('.chip');
   if(ch){ui.month=ch.dataset.m;keepUi();document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===ch));renderList();return}
+  const pb=t.closest('.pdf');
+  if(pb){downloadPdf(pb.dataset.k==='all'?months():[pb.dataset.k],pb);return}
   const cp=t.closest('.cp');
   if(cp){const s=monthStats(cp.dataset.k);const txt=['Date\tPost\tChannel\tStatus\tViews',...s.ps.map(p=>[p.d,p.t,p.ch,p.s,p.v??''].join('\t')),['','Total views','','',s.views].join('\t')].join('\n');
     navigator.clipboard.writeText(txt).then(()=>cp.textContent='Copied',()=>cp.textContent='Copy blocked').finally(()=>setTimeout(()=>cp.textContent='Copy table',1800));return}
