@@ -96,6 +96,12 @@ dialog::backdrop{background:rgba(7,19,13,.55)}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:18px 22px}
 .fg label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .fg .w{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color:var(--mut);padding:0;margin-bottom:6px}
+.cbx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.fg .cb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink);font-weight:500;font-size:15px}
+.cb input{width:auto;min-height:0;margin:0;accent-color:var(--g)}
+.cb:has(input:checked){background:color-mix(in srgb,var(--g) 14%,transparent);border-color:var(--g)}
+.cb:has(input:focus-visible){outline:2px solid var(--g)}
 .req{color:#c62828}
 .ff{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 22px 20px;border-top:1px solid var(--line)}
 .ff .r{display:flex;gap:10px;margin-left:auto}
@@ -141,9 +147,10 @@ const SUG={fm:['Blog post','Social post','Carousel','Video','Reel','Email','News
 const fmt=n=>Number(n).toLocaleString('en-IN');
 const months=()=>[...new Set(S.posts.map(p=>mk(p.d)))].sort();
 const sorted=()=>S.posts.slice().sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
-const ui={month:'all',cat:'all',status:'all',q:''};
-try{const u=JSON.parse(localStorage.getItem('cc-ui')||'{}');if(u.month)ui.month=u.month;if(u.cat)ui.cat=u.cat;if(u.status)ui.status=u.status}catch(e){}
-const keepUi=()=>{try{localStorage.setItem('cc-ui',JSON.stringify({month:ui.month,cat:ui.cat,status:ui.status}))}catch(e){}};
+const ui={month:'all',cat:'all',status:'all',chn:'all',q:''};
+const chList=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+try{const u=JSON.parse(localStorage.getItem('cc-ui')||'{}');if(u.month)ui.month=u.month;if(u.cat)ui.cat=u.cat;if(u.status)ui.status=u.status;if(u.chn)ui.chn=u.chn}catch(e){}
+const keepUi=()=>{try{localStorage.setItem('cc-ui',JSON.stringify({month:ui.month,cat:ui.cat,status:ui.status,chn:ui.chn}))}catch(e){}};
 let art=null,artState='wait',msg='',editId=null,delArm=false,saving=false;
 
 const dirty=()=>JSON.stringify(S.posts)!==JSON.stringify(saved.posts);
@@ -188,7 +195,7 @@ function rowHtml(p){
 function renderList(){
   const q=ui.q.trim().toLowerCase();
   if(!S.posts.length){$('#list').innerHTML=`<div class="empty"><h2>Your calendar is empty</h2><p>Add an entry with a publish date and a title. Everything else is optional and can be filled in later.</p><button class="btn pri add">Add your first entry</button></div>`;return}
-  const ps=sorted().filter(p=>(ui.month==='all'||mk(p.d)===ui.month)&&(ui.cat==='all'||p.c===ui.cat)&&(ui.status==='all'||p.s===ui.status)&&(!q||[p.t,p.c,p.fm,p.ch,p.o,p.k,p.n].join(' ').toLowerCase().includes(q)));
+  const ps=sorted().filter(p=>(ui.month==='all'||mk(p.d)===ui.month)&&(ui.cat==='all'||p.c===ui.cat)&&(ui.status==='all'||p.s===ui.status)&&(ui.chn==='all'||chList(p.ch).includes(ui.chn))&&(!q||[p.t,p.c,p.fm,p.ch,p.o,p.k,p.n].join(' ').toLowerCase().includes(q)));
   if(!ps.length){$('#list').innerHTML='<p class="empty">No entries match these filters.</p>';return}
   let h='',cm='',cw='';
   for(const p of ps){
@@ -202,11 +209,13 @@ function renderList(){
 function renderCalendar(){
   const ms=months();if(ui.month!=='all'&&!ms.includes(ui.month))ui.month='all';
   const cats=[...new Set(S.posts.map(p=>p.c).filter(Boolean))].sort();if(ui.cat!=='all'&&!cats.includes(ui.cat))ui.cat='all';
+  const chs=[...new Set(S.posts.flatMap(p=>chList(p.ch)))].sort();if(ui.chn!=='all'&&!chs.includes(ui.chn))ui.chn='all';
   $('#view').innerHTML=(S.posts.length?`<div class="filters">
   <button class="chip" data-m="all" aria-pressed="${ui.month==='all'}">All months</button>
   ${ms.map(k=>`<button class="chip" data-m="${k}" aria-pressed="${ui.month===k}">${mShort(k)}</button>`).join('')}
   <select id="cf" aria-label="Category"><option value="all">All categories</option>${opts(cats,ui.cat)}</select>
   <select id="sf" aria-label="Status"><option value="all">All statuses</option>${opts(STATUSES,ui.status)}</select>
+  <select id="chf" aria-label="Channel"><option value="all">All channels</option>${opts(chs,ui.chn)}</select>
   <input id="q" class="srch" type="search" placeholder="Search entries" aria-label="Search" value="${esc(ui.q)}">
   </div>`:'')+'<div id="list"></div>';
   renderList();
@@ -226,6 +235,8 @@ function renderReports(){
 }
 function openForm(id){
   editId=id;delArm=false;
+  const sel=id!=null?chList(S.posts.find(x=>x.id===id).ch):[];
+  const chans=[...new Set([...SUG.ch,...S.posts.flatMap(x=>chList(x.ch))])];
   const cats=[...new Set([...Object.keys(CAT),...S.posts.map(x=>x.c).filter(Boolean)])];
   const p=id!=null?S.posts.find(x=>x.id===id):{d:iso(new Date()),t:'',c:'',fm:'',ch:'',s:'Idea',o:'',k:'',cta:'',n:'',v:null};
   $('#frm').innerHTML=`<div class="fh"><h2 id="dlgt">${id!=null?'Edit entry':'Add entry'}</h2><button class="btn" type="button" id="cls" aria-label="Close">Close</button></div>
@@ -236,13 +247,13 @@ function openForm(id){
   <label>Category<select name="c"><option value="">None</option>${opts(cats,p.c)}<option value="__other">Other…</option></select></label>
   <label id="cxl" hidden>New category<input name="cx" placeholder="Type a category"></label>
   <label>Format<input name="fm" list="dl-fm" value="${esc(p.fm)}" placeholder="e.g. Carousel"></label>
-  <label>Channel<input name="ch" list="dl-ch" value="${esc(p.ch)}" placeholder="e.g. LinkedIn"></label>
   <label>Owner<input name="o" value="${esc(p.o)}" placeholder="Who's responsible"></label>
+  <fieldset class="w"><legend>Channels</legend><div class="cbx">${chans.map(c=>`<label class="cb"><input type="checkbox" name="chk" value="${esc(c)}"${sel.includes(c)?' checked':''}><span>${esc(c)}</span></label>`).join('')}</div><input name="chx" aria-label="Other channels" placeholder="Other channels, separated by commas"></fieldset>
   <label class="w">Key message<textarea name="k" placeholder="The one thing readers should take away">${esc(p.k)}</textarea></label>
   <label>Call to action<input name="cta" value="${esc(p.cta)}" placeholder="e.g. Book a demo"></label>
   <label>Views<input name="v" type="number" min="0" step="1" inputmode="numeric" value="${p.v??''}" placeholder="Once live"></label>
   <label class="w">Notes<textarea name="n">${esc(p.n)}</textarea></label>
-  ${dl('dl-fm',SUG.fm,'fm')}${dl('dl-ch',SUG.ch,'ch')}
+  ${dl('dl-fm',SUG.fm,'fm')}
   </div>
   <div class="ff">${id!=null?'<button class="btn del" type="button" id="del">Delete entry</button>':''}<span class="r"><button class="btn" type="button" id="cnc">Cancel</button><button class="btn pri" type="submit">${id!=null?'Update entry':'Add entry'}</button></span></div>`;
   const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}
@@ -303,7 +314,7 @@ document.addEventListener('submit',e=>{
   const f=e.target,g=k=>f.elements[k].value.trim();
   if(!g('d')||!g('t')){(g('d')?f.elements.t:f.elements.d).focus();f.elements[g('d')?'t':'d'].setAttribute('aria-invalid','true');return}
   const vv=g('v');
-  const cv=f.elements.c.value,rec={d:g('d'),t:g('t'),c:cv==='__other'?g('cx'):cv,fm:g('fm'),ch:g('ch'),s:f.elements.s.value,o:g('o'),k:g('k'),cta:g('cta'),n:g('n'),v:vv===''||isNaN(+vv)?null:Math.max(0,Math.round(+vv))};
+  const cv=f.elements.c.value,rec={d:g('d'),t:g('t'),c:cv==='__other'?g('cx'):cv,fm:g('fm'),ch:[...new Set([...[...f.querySelectorAll('[name=chk]:checked')].map(x=>x.value),...chList(g('chx'))])].join(', '),s:f.elements.s.value,o:g('o'),k:g('k'),cta:g('cta'),n:g('n'),v:vv===''||isNaN(+vv)?null:Math.max(0,Math.round(+vv))};
   if(editId!=null)Object.assign(S.posts.find(p=>p.id===editId),rec);
   else S.posts.push(Object.assign({id:S.posts.reduce((m,p)=>Math.max(m,p.id),0)+1},rec));
   closeForm();changed();
@@ -317,6 +328,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.name==='c'&&t.closest('#frm')){const l=$('#cxl');l.hidden=t.value!=='__other';if(!l.hidden)l.querySelector('input').focus();return}
   if(t.id==='cf'){ui.cat=t.value;keepUi();renderList();return}
+  if(t.id==='chf'){ui.chn=t.value;keepUi();renderList();return}
   if(t.id==='sf'){ui.status=t.value;keepUi();renderList();return}
   if(t.classList.contains('st')){find(t).s=t.value;t.style.setProperty('--c',SC[t.value]);msg='';renderSum();renderBar()}
 });
