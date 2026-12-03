@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jira Content Calendar</title>
+<title>Content Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style id="css">
@@ -24,25 +24,30 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:bal
 .lab{margin:0;font-weight:600}
 .big{font-size:clamp(48px,9vw,84px);line-height:1;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .sum p{margin:0}
-.mbars{display:grid;gap:14px}
-.mb{all:unset;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:6px 8px;border-radius:8px;min-height:44px}
+.mbars{display:grid;gap:10px}
+.mb{all:unset;cursor:pointer;display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:6px 8px;border-radius:8px;min-height:44px}
 .mb:hover{background:rgba(255,255,255,.18)}.mb:focus-visible{outline:2px solid #0b0b10;outline-offset:2px}
 .mn{font-weight:600;grid-row:span 2}
 .trk{height:14px;background:rgba(11,11,16,.14);border-radius:7px;overflow:hidden}
 .trk i{display:block;height:100%;background:#0b0b10;border-radius:7px;transition:width .4s ease}
 .mv{font-size:14px;white-space:nowrap}
+.sumempty{font-size:17px;max-width:40ch}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-nav .wrap{display:flex;gap:4px}
+nav .wrap{display:flex;gap:4px;align-items:center}
 nav a{color:var(--mut);text-decoration:none;font-weight:600;padding:14px 14px 12px;border-bottom:3px solid transparent;min-height:44px}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--g)}
 nav a:focus-visible{outline:2px solid var(--g)}
+nav .btn{margin-left:auto}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
-.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
-select:focus-visible,input:focus-visible,.chip:focus-visible,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+.filters select{width:auto}
+textarea{min-height:76px;resize:vertical}
+select:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 .srch{flex:1 1 200px;max-width:320px}
 .mhead{font-size:28px;margin:36px 0 4px}
+.mhead:first-child{margin-top:0}
 .whead{font-size:14px;font-weight:600;color:var(--mut);margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .post{display:grid;grid-template-columns:76px minmax(0,1fr) 230px;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
 .dt b{display:block;font-size:38px;line-height:1}
@@ -50,22 +55,25 @@ select:focus-visible,input:focus-visible,.chip:focus-visible,button:focus-visibl
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--mut)}
 .pill{--c:#6b7280;display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 82%,var(--ink));white-space:nowrap}
 .post h3{font-size:19px;line-height:1.3;margin:0 0 4px}
-.feat{margin:0;color:var(--mut);font-size:15px}
-details{margin-top:8px}
+details{margin-top:6px}
 summary{cursor:pointer;color:var(--gd);font-weight:600;font-size:15px;min-height:32px;display:inline-flex;align-items:center}
 dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;margin:8px 0 0;font-size:15px}
-dt{color:var(--mut)}dd{margin:0}
-.own{width:100%;max-width:280px;min-height:38px;padding:6px 10px}
+dt{color:var(--mut)}dd{margin:0;white-space:pre-line}
 .ctl{display:grid;gap:10px;align-content:start}
 .ctl label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--mut)}
 .st{--c:#6b7280;border-color:color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));font-weight:600}
 .vw{text-align:right;font-variant-numeric:tabular-nums}
-.empty{padding:40px 0;color:var(--mut)}
+.lnk{all:unset;cursor:pointer;color:var(--gd);font-weight:600;font-size:15px;min-height:32px;justify-self:end}
+.lnk:focus-visible{outline:2px solid var(--g)}
+.empty{padding:48px 0;color:var(--mut);display:grid;gap:16px;justify-items:start}
+.empty h2{color:var(--ink);font-size:28px;margin:0}
 .rep{padding:28px 0;border-bottom:1px solid var(--line)}
+.rep:first-child{padding-top:0}
 .rep>header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .rep h2{font-size:30px;margin:0}
-.btn{font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
 .btn.pri{background:var(--g);border-color:var(--g);color:#0b0b10}
+.btn.del{color:#c62828;border-color:color-mix(in srgb,#c62828 45%,var(--line))}
 .btn:disabled{opacity:.5;cursor:default}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
 .stats div{background:var(--mist);border-radius:10px;padding:14px 16px}
@@ -81,6 +89,16 @@ td.d,th.d{white-space:nowrap}
 .vb i b{display:block;height:100%;background:var(--g)}
 tfoot td{font-weight:600;border-bottom:0}
 .note{color:var(--mut);margin:12px 0 0;font-size:15px}
+dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(7,19,13,.55)}
+.fh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 0}
+.fh h2{margin:0;font-size:26px}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:18px 22px}
+.fg label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.fg .w{grid-column:1/-1}
+.req{color:#c62828}
+.ff{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 22px 20px;border-top:1px solid var(--line)}
+.ff .r{display:flex;gap:10px;margin-left:auto}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);display:none}
 .bar.on{display:block}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -88,155 +106,167 @@ tfoot td{font-weight:600;border-bottom:0}
 .bar .btn.pri{background:var(--g);color:#0b0b10;border-color:var(--g)}
 .bar .acts{display:flex;gap:8px}
 .pad{height:90px}
-@media(max-width:820px){.sumg{grid-template-columns:minmax(0,1fr)}.post{grid-template-columns:56px minmax(0,1fr)}.ctl{grid-column:2;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl label{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dt b{font-size:30px}}
-@media(max-width:600px){.mb{grid-template-columns:72px minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack .vb{justify-content:flex-start}.stack tfoot tr{display:flex;justify-content:space-between}.stack tfoot td{padding:3px 0}.stack tfoot td::before{display:none}}
+@media(max-width:820px){.sumg{grid-template-columns:minmax(0,1fr)}.post{grid-template-columns:56px minmax(0,1fr)}.ctl{grid-column:2;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl label{grid-template-columns:minmax(0,1fr)}.ctl .lnk{grid-column:1/-1;justify-self:start}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dt b{font-size:30px}}
+@media(max-width:600px){.mb{grid-template-columns:84px minmax(0,1fr)}.fg{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack .vb{justify-content:flex-start}.stack tfoot tr{display:flex;justify-content:space-between}.stack tfoot td{padding:3px 0}.stack tfoot td::before{display:none}}
 @media(prefers-reduced-motion:reduce){.trk i{transition:none}}
 </style></head><body>
 <div id="app"><p style="padding:40px;font-family:sans-serif">Loading calendar…</p></div>
-<script type="application/json" id="state">{"updated":"","posts":[
-{"id":1,"w":1,"d":"2027-01-04","p":"Series","f":"Overview","t":"2027 kickoff: why we're levelling up how we use Jira","fm":"Email + Slack post","ch":"Internal newsletter","k":"Jira takes teams from idea to launch faster. This quarter we spotlight one feature at a time.","cta":"Bookmark the series page","n":"","o":"","s":"Planned","v":null},
-{"id":2,"w":1,"d":"2027-01-06","p":"Plan","f":"Jumpstart with expert templates","t":"Stop starting from a blank board: 3 templates worth copying","fm":"Carousel / how-to","ch":"Slack #jira-tips","k":"Ready-made, customizable templates for sprints, marketing campaigns and more.","cta":"Set up one project from a template this week","n":"","o":"","s":"Planned","v":null},
-{"id":3,"w":1,"d":"2027-01-08","p":"Plan","f":"Plan and assign work","t":"Turn one big idea into assigned tasks in 60 seconds","fm":"Loom video (2 min)","ch":"Slack #jira-tips","k":"Rovo AI splits an idea into tasks and assigns owners automatically.","cta":"Try it on your next epic","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":4,"w":2,"d":"2027-01-11","p":"Plan","f":"Align work to goals","t":"Connect your tasks to the goals that matter","fm":"How-to guide","ch":"Confluence","k":"Link everyday work to business impact and to cross-functional partners.","cta":"Link one epic to a company goal","n":"","o":"","s":"Planned","v":null},
-{"id":5,"w":2,"d":"2027-01-13","p":"Plan","f":"Get the big picture","t":"All your context in one place: Confluence, Figma and more inside Jira","fm":"Demo video","ch":"Slack #jira-tips","k":"Pull planning context from Confluence, Figma and third-party apps.","cta":"Connect one source to your project","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":6,"w":2,"d":"2027-01-15","p":"Plan","f":"Planning recap","t":"Plan week recap + live Q&A","fm":"Live Q&A (30 min)","ch":"Teams / Zoom","k":"Recap of the planning features and answers to the team's questions.","cta":"Drop questions in the thread beforehand","n":"","o":"","s":"Planned","v":null},
-{"id":7,"w":3,"d":"2027-01-18","p":"Track","f":"Monitor progress","t":"Boards, lists, timelines, calendars: pick the right view","fm":"Infographic","ch":"Slack + newsletter","k":"Four views of the same work, each suited to a different kind of check-in.","cta":"Switch your team's default view","n":"","o":"","s":"Planned","v":null},
-{"id":8,"w":3,"d":"2027-01-20","p":"Track","f":"Track work where you work","t":"Update Jira without leaving Slack, Figma or Gmail","fm":"GIF walkthrough","ch":"Slack #jira-tips","k":"AI-assist lets you update work from the tools you already use.","cta":"Install the Slack integration","n":"AI-assist feature","o":"","s":"Planned","v":null},
-{"id":9,"w":3,"d":"2027-01-22","p":"Track","f":"Remove manual work","t":"Write automations in plain English","fm":"Loom video (2 min)","ch":"Slack #jira-tips","k":"Rovo AI builds reminders and rules that move work forward from natural-language prompts.","cta":"Automate one repetitive step","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":10,"w":4,"d":"2027-01-25","p":"Track","f":"Manage dependencies","t":"No more launch surprises: mapping dependencies","fm":"How-to guide","ch":"Confluence","k":"Link engineering, product and marketing initiatives for coordinated launches.","cta":"Map dependencies for one upcoming launch","n":"","o":"","s":"Planned","v":null},
-{"id":11,"w":4,"d":"2027-01-27","p":"Track","f":"Program-to-task tracking","t":"From program view to task view in two clicks","fm":"Screenshot tip","ch":"Slack #jira-tips","k":"See status at program level and drill down to individual tasks.","cta":"Review your program view","n":"","o":"","s":"Planned","v":null},
-{"id":12,"w":4,"d":"2027-01-29","p":"Track","f":"Month recap","t":"January wins: what our teams automated","fm":"Newsletter feature","ch":"Internal newsletter","k":"Showcase real before/after examples from internal teams.","cta":"Share your before/after","n":"Collect examples by 27 Jan","o":"","s":"Planned","v":null},
-{"id":13,"w":5,"d":"2027-02-01","p":"Collaborate","f":"Overview","t":"Get every team on the same page","fm":"Explainer post","ch":"Internal newsletter","k":"Collaborate features connect teams, tools and AI to keep the organisation in sync.","cta":"Read the overview","n":"","o":"","s":"Planned","v":null},
-{"id":14,"w":5,"d":"2027-02-03","p":"Collaborate","f":"Streamline requests","t":"One form for every request to our team","fm":"How-to guide","ch":"Confluence","k":"Forms let partner teams submit requests and track them to done.","cta":"Publish an intake form","n":"","o":"","s":"Planned","v":null},
-{"id":15,"w":5,"d":"2027-02-05","p":"Collaborate","f":"Share key resources","t":"Share content calendars and release notes inside Jira","fm":"Tip card","ch":"Slack #jira-tips","k":"Keep shared resources like content calendars and release announcements in one place.","cta":"Move one shared resource into Jira","n":"","o":"","s":"Planned","v":null},
-{"id":16,"w":6,"d":"2027-02-08","p":"Collaborate","f":"Automate workflows","t":"Workflows that fit our tech stack","fm":"Lunch & Learn (45 min)","ch":"In person / Teams","k":"Customizable workflows that plug into the tools we already run.","cta":"RSVP to the session","n":"Book room + speaker","o":"","s":"Planned","v":null},
-{"id":17,"w":6,"d":"2027-02-10","p":"Collaborate","f":"Streamline requests","t":"Request forms: 5 fields that actually matter","fm":"Checklist","ch":"Slack #jira-tips","k":"Short, well-built forms get better requests and faster turnaround.","cta":"Audit your team's form","n":"","o":"","s":"Planned","v":null},
-{"id":18,"w":6,"d":"2027-02-12","p":"Collaborate","f":"Team spotlight","t":"How marketing and dev share one board","fm":"Case story","ch":"Internal newsletter","k":"A real internal example of cross-team collaboration in Jira.","cta":"Nominate a team for the next spotlight","n":"Interview needed","o":"","s":"Planned","v":null},
-{"id":19,"w":7,"d":"2027-02-15","p":"Report","f":"Out-of-the-box reports","t":"Reports you're not using yet","fm":"Carousel","ch":"Slack #jira-tips","k":"Built-in reports, plus Rovo AI that turns work history into insights.","cta":"Open the reports tab on your project","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":20,"w":7,"d":"2027-02-17","p":"Report","f":"Track your progress to Goals","t":"Is our work moving the needle? Goal tracking 101","fm":"How-to guide","ch":"Confluence","k":"Clear visibility into progress against top company priorities.","cta":"Add a progress update to one goal","n":"","o":"","s":"Planned","v":null},
-{"id":21,"w":7,"d":"2027-02-19","p":"Report","f":"Share real-time updates","t":"Status updates that draft themselves (and flag risks)","fm":"Loom video (2 min)","ch":"Slack #jira-tips","k":"AI agents help write stakeholder updates and call out risks early.","cta":"Send one AI-drafted update","n":"AI agents feature","o":"","s":"Planned","v":null},
-{"id":22,"w":8,"d":"2027-02-22","p":"Report","f":"Understand team performance","t":"Cycle time, burndown, capacity: a 5-minute primer","fm":"Infographic","ch":"Internal newsletter","k":"Engineering cycle time, burndown charts and capacity management explained simply.","cta":"Check your team's burndown","n":"","o":"","s":"Planned","v":null},
-{"id":23,"w":8,"d":"2027-02-24","p":"Report","f":"Learn as you deliver","t":"Spot bottlenecks before they spot you","fm":"Tip post","ch":"Slack #jira-tips","k":"Rovo AI surfaces trends, opportunities and bottlenecks as work progresses.","cta":"Run an insights check on one project","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":24,"w":8,"d":"2027-02-26","p":"Report","f":"Month recap","t":"February recap + reporting office hours","fm":"Live session (30 min)","ch":"Teams / Zoom","k":"Hands-on help setting up reports and dashboards.","cta":"Bring your dashboard questions","n":"","o":"","s":"Planned","v":null},
-{"id":25,"w":9,"d":"2027-03-01","p":"Rovo AI","f":"Rovo AI overview","t":"Let Rovo AI handle the busywork of project management","fm":"Video + explainer","ch":"Internal newsletter","k":"Organise faster, decide with full context and keep teams in sync.","cta":"Watch 'Explore Rovo AI in Jira'","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":26,"w":9,"d":"2027-03-03","p":"Rovo AI","f":"Rovo across Jira","t":"5 places Rovo AI already saves you time","fm":"Listicle","ch":"Confluence","k":"Recap: planning, automation, reporting, status updates and insights.","cta":"Try one this week","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":27,"w":9,"d":"2027-03-05","p":"Rovo AI","f":"Prompting tips","t":"Prompt like a pro: better results from Rovo AI","fm":"Tip card","ch":"Slack #jira-tips","k":"Clear, specific prompts get more useful tasks, rules and summaries.","cta":"Share your best prompt in the thread","n":"Rovo AI feature","o":"","s":"Planned","v":null},
-{"id":28,"w":10,"d":"2027-03-08","p":"Admin","f":"Global and project-level configuration","t":"Admin 101: global vs project-level settings","fm":"How-to guide","ch":"Confluence","k":"Flexible, scalable administration with granular controls.","cta":"Admins: review current configuration","n":"Audience: project admins","o":"","s":"Planned","v":null},
-{"id":29,"w":10,"d":"2027-03-10","p":"Admin","f":"Customizable fields and workflows","t":"Custom fields: when to add them and when to resist","fm":"Tip post","ch":"Slack #jira-tips","k":"Fields and workflows can be tailored, but fewer, better fields keep Jira clean.","cta":"Raise field requests through the intake form","n":"","o":"","s":"Planned","v":null},
-{"id":30,"w":10,"d":"2027-03-12","p":"Admin","f":"Permissions, security and compliance","t":"Permissions, privacy, SSO and data residency explained","fm":"Explainer","ch":"Internal newsletter","k":"Permissions and privacy controls, SAML/SSO via Atlassian Guard, data residency and compliance.","cta":"Review your project's permissions","n":"Check with IT before publishing","o":"","s":"Planned","v":null},
-{"id":31,"w":11,"d":"2027-03-15","p":"Integrations","f":"Atlassian Marketplace","t":"3,000+ integrations: our team's top 10","fm":"Carousel","ch":"Slack #jira-tips","k":"The Atlassian Marketplace offers 3,000+ integrations.","cta":"Request an integration","n":"","o":"","s":"Planned","v":null},
-{"id":32,"w":11,"d":"2027-03-17","p":"Integrations","f":"Google Drive, Slack, Teams, Zoom","t":"Connect Jira to the tools we live in","fm":"How-to guide","ch":"Confluence","k":"Hook Jira into everyday communication and document tools.","cta":"Connect one tool to your project","n":"","o":"","s":"Planned","v":null},
-{"id":33,"w":11,"d":"2027-03-19","p":"Integrations","f":"GitHub, Figma, Miro, Salesforce + APIs","t":"Dev, design and sales integrations in action","fm":"Demo video","ch":"Slack #jira-tips","k":"Integrations and rich APIs link Jira to code, design and CRM work.","cta":"Watch the demo","n":"","o":"","s":"Planned","v":null},
-{"id":34,"w":12,"d":"2027-03-22","p":"Community","f":"Atlassian Community","t":"Learn from 4.5M+ Jira users","fm":"Resource roundup","ch":"Internal newsletter","k":"Forums, events and curated learning paths for questions and best practices.","cta":"Start one learning path","n":"","o":"","s":"Planned","v":null},
-{"id":35,"w":12,"d":"2027-03-24","p":"Community","f":"Internal champions","t":"Meet our Jira champions","fm":"Spotlight","ch":"Slack #jira-tips","k":"Go-to people in each team who can help colleagues get more from Jira.","cta":"Volunteer as a champion","n":"Collect names by 19 Mar","o":"","s":"Planned","v":null},
-{"id":36,"w":12,"d":"2027-03-26","p":"Series","f":"Quarter recap","t":"Q1 Jira series recap + feedback survey","fm":"Survey + email","ch":"Internal newsletter","k":"What we covered, what teams adopted, and what to cover next quarter.","cta":"Fill the 3-minute survey","n":"Survey link TBD","o":"","s":"Planned","v":null}
-]}</script>
+<script type="application/json" id="state">{"updated":"","posts":[]}</script>
 <script id="main">{
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Jira Content Calendar</title>\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">\n';
+const HEAD='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Content Calendar</title>\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">\n';
 const CSS=document.getElementById('css').textContent;
 const MAIN=document.getElementById('main').textContent;
-const saved=JSON.parse(document.getElementById('state').textContent);
+let saved=JSON.parse(document.getElementById('state').textContent);
+try{const ls=JSON.parse(localStorage.getItem('cc-data')||'null');if(ls&&Array.isArray(ls.posts))saved=ls}catch(e){}
+if(!Array.isArray(saved.posts))saved.posts=[];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(saved);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const mk=s=>s.slice(0,7);
 const mName=k=>FULL[+k.slice(5)-1]+' '+k.slice(0,4);
-const PC={Series:'#6b7280',Plan:'#2f6fdb',Track:'#0f8f8a',Collaborate:'#7a4fd6',Report:'#d9670b','Rovo AI':'#c2338f',Admin:'#a37f00',Integrations:'#2f9e44',Community:'#d23b3b'};
-const SC={Idea:'#6b7280',Planned:'#2f6fdb','In progress':'#b7791f','In review':'#7a4fd6',Scheduled:'#0f8f8a',Published:'#00a862'};
+const mShort=k=>MON[+k.slice(5)-1]+' '+k.slice(0,4);
+const weekStart=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const SC={Idea:'#6b7280',Draft:'#2f6fdb','In review':'#7a4fd6',Approved:'#0f8f8a',Scheduled:'#b7791f',Published:'#00a862'};
+const STATUSES=Object.keys(SC);
+const PAL=['#2f6fdb','#0f8f8a','#7a4fd6','#d9670b','#c2338f','#a37f00','#2f9e44','#d23b3b','#4f6bed','#6b7280'];
+const CAT={Informative:'#2f6fdb',Promotional:'#d9670b',Educational:'#0f8f8a',Engagement:'#c2338f',Announcement:'#7a4fd6','Brand awareness':'#2f9e44',Event:'#a37f00',Testimonial:'#d23b3b'};
+const cc=n=>{if(CAT[n])return CAT[n];let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const SUG={fm:['Blog post','Social post','Carousel','Video','Reel','Email','Newsletter','Infographic','Live session'],ch:['Website','LinkedIn','Instagram','Facebook','YouTube','X','Email','Newsletter','Slack']};
 const fmt=n=>Number(n).toLocaleString('en-IN');
-const months=[...new Set(S.posts.map(p=>mk(p.d)))].sort();
-const ui={month:'all',pillar:'all',q:''};
-try{const u=JSON.parse(localStorage.getItem('jcc-ui')||'{}');if(u.month==='all'||months.includes(u.month))ui.month=u.month;if(u.pillar==='all'||PC[u.pillar])ui.pillar=u.pillar}catch(e){}
-const keepUi=()=>{try{localStorage.setItem('jcc-ui',JSON.stringify({month:ui.month,pillar:ui.pillar}))}catch(e){}};
-let art=null,artState='wait',msg='';
+const months=()=>[...new Set(S.posts.map(p=>mk(p.d)))].sort();
+const sorted=()=>S.posts.slice().sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+const ui={month:'all',cat:'all',status:'all',q:''};
+try{const u=JSON.parse(localStorage.getItem('cc-ui')||'{}');if(u.month)ui.month=u.month;if(u.cat)ui.cat=u.cat;if(u.status)ui.status=u.status}catch(e){}
+const keepUi=()=>{try{localStorage.setItem('cc-ui',JSON.stringify({month:ui.month,cat:ui.cat,status:ui.status}))}catch(e){}};
+let art=null,artState='wait',msg='',editId=null,delArm=false,saving=false;
 
-function dirty(){let n=0;S.posts.forEach((p,i)=>{const o=saved.posts[i];if(p.s!==o.s||p.v!==o.v||p.o!==o.o)n++});return n}
-function monthStats(k){const ps=S.posts.filter(p=>mk(p.d)===k);const wv=ps.filter(p=>p.v!=null);const views=wv.reduce((a,p)=>a+p.v,0);return{ps,wv,views,pub:ps.filter(p=>p.s==='Published').length,sch:ps.filter(p=>p.s==='Scheduled').length}}
+const dirty=()=>JSON.stringify(S.posts)!==JSON.stringify(saved.posts);
+function monthStats(k){const ps=sorted().filter(p=>mk(p.d)===k);const wv=ps.filter(p=>p.v!=null);return{ps,wv,views:wv.reduce((a,p)=>a+p.v,0),pub:ps.filter(p=>p.s==='Published').length}}
+const opts=(list,cur)=>list.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+const dl=(id,base,key)=>`<datalist id="${id}">${[...new Set([...base,...S.posts.map(p=>p[key]).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 
 $('#app').innerHTML=`
 <header class="band top"><div class="wrap">
-<h1>Jira feature series: Q1 2027 content calendar</h1>
-<p>${S.posts.length} internal posts, every Monday, Wednesday and Friday from 4 January to 26 March 2027. Log views as posts go live and the monthly reports total them.</p>
+<h1>Content calendar</h1>
+<p>Plan posts, track where each one stands and log its views once it goes live. The monthly reports add the views up for you.</p>
 <p id="upd" style="margin-top:8px;font-size:14px"></p>
 </div></header>
 <section class="band sum" aria-label="Views summary"><div class="wrap sumg" id="sum"></div></section>
-<nav aria-label="Sections"><div class="wrap"><a href="#calendar" id="t-calendar">Calendar</a><a href="#reports" id="t-reports">Monthly reports</a></div></nav>
+<nav aria-label="Sections"><div class="wrap"><a href="#calendar" id="t-calendar">Calendar</a><a href="#reports" id="t-reports">Monthly reports</a><button class="btn pri add">Add entry</button></div></nav>
 <main class="band" style="padding-top:28px"><div class="wrap" id="view"></div></main>
 <div class="pad"></div>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="frm" novalidate></form></dialog>
 <div class="bar" id="bar" role="status"><div class="wrap" id="barin"></div></div>`;
 
-function renderUpd(){$('#upd').textContent=S.updated?'Last saved '+S.updated:'Not edited yet'}
+function renderUpd(){$('#upd').textContent=S.updated?'Last saved '+S.updated:'Nothing saved yet'}
 function renderSum(){
-  const st=months.map(monthStats);const tot=st.reduce((a,s)=>a+s.views,0);const max=Math.max(1,...st.map(s=>s.views));
+  const ms=months();
+  if(!S.posts.length){$('#sum').innerHTML=`<div><p class="lab">Views logged so far</p><p class="big">0</p><p>No entries yet</p></div><div><p class="sumempty">Add your first entry and this band will show views for each month as you log them.</p></div>`;return}
+  const st=ms.map(monthStats);const tot=st.reduce((a,s)=>a+s.views,0);const max=Math.max(1,...st.map(s=>s.views));
   const pub=S.posts.filter(p=>p.s==='Published').length,sch=S.posts.filter(p=>p.s==='Scheduled').length;
-  $('#sum').innerHTML=`<div><p class="lab">Views logged so far</p><p class="big">${fmt(tot)}</p><p>${pub} of ${S.posts.length} posts published · ${sch} scheduled</p></div>
-  <div class="mbars">${months.map((k,i)=>`<button class="mb" data-go="${k}" aria-label="Open ${mName(k)} report"><span class="mn">${FULL[+k.slice(5)-1]}</span><span class="trk"><i style="width:${st[i].views/max*100}%"></i></span><span class="mv">${st[i].views?fmt(st[i].views)+' views':'No views yet'} · ${st[i].ps.length} posts</span></button>`).join('')}</div>`;
+  $('#sum').innerHTML=`<div><p class="lab">Views logged so far</p><p class="big">${fmt(tot)}</p><p>${pub} of ${S.posts.length} ${S.posts.length===1?'entry':'entries'} published · ${sch} scheduled</p></div>
+  <div class="mbars">${ms.map((k,i)=>`<button class="mb" data-go="${k}" aria-label="Open ${mName(k)} report"><span class="mn">${mShort(k)}</span><span class="trk"><i style="width:${st[i].views/max*100}%"></i></span><span class="mv">${st[i].views?fmt(st[i].views)+' views':'No views yet'} · ${st[i].ps.length} ${st[i].ps.length===1?'entry':'entries'}</span></button>`).join('')}</div>`;
 }
 function rowHtml(p){
-  const dt=pd(p.d);
+  const dt=pd(p.d);const meta=[p.fm,p.ch].filter(Boolean).map(esc).join(' · ');
+  const det=[['Key message',p.k],['CTA',p.cta],['Owner',p.o],['Notes',p.n]].filter(x=>x[1]);
   return `<article class="post" data-id="${p.id}">
   <div class="dt"><b>${dt.getDate()}</b><span>${DAY[dt.getDay()]} ${MON[dt.getMonth()]}</span></div>
-  <div><p class="meta"><span class="pill" style="--c:${PC[p.p]||'#6b7280'}">${esc(p.p)}</span><span>${esc(p.fm)} · ${esc(p.ch)}</span></p>
-  <h3>${esc(p.t)}</h3><p class="feat">Feature: ${esc(p.f)}</p>
-  <details><summary>Brief</summary><dl><dt>Key message</dt><dd>${esc(p.k)}</dd><dt>CTA</dt><dd>${esc(p.cta)}</dd>${p.n?`<dt>Notes</dt><dd>${esc(p.n)}</dd>`:''}<dt>Owner</dt><dd><input class="own" aria-label="Owner" value="${esc(p.o)}" placeholder="Add owner"></dd></dl></details></div>
-  <div class="ctl"><label>Status<select class="st" style="--c:${SC[p.s]}">${Object.keys(SC).map(s=>`<option${s===p.s?' selected':''}>${s}</option>`).join('')}</select></label>
-  <label>Views<input class="vw" type="number" min="0" step="1" inputmode="numeric" value="${p.v??''}" placeholder="—"></label></div></article>`;
+  <div><p class="meta">${p.c?`<span class="pill" style="--c:${cc(p.c)}">${esc(p.c)}</span>`:''}<span>${meta}</span></p>
+  <h3>${esc(p.t)}</h3>
+  ${det.length?`<details><summary>Details</summary><dl>${det.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></details>`:''}</div>
+  <div class="ctl"><label>Status<select class="st" style="--c:${SC[p.s]||'#6b7280'}">${opts(STATUSES,p.s)}</select></label>
+  <label>Views<input class="vw" type="number" min="0" step="1" inputmode="numeric" value="${p.v??''}" placeholder="—"></label>
+  <button class="lnk ed" type="button">Edit entry</button></div></article>`;
 }
 function renderList(){
   const q=ui.q.trim().toLowerCase();
-  const ps=S.posts.filter(p=>(ui.month==='all'||mk(p.d)===ui.month)&&(ui.pillar==='all'||p.p===ui.pillar)&&(!q||(p.t+' '+p.f+' '+p.ch+' '+p.fm+' '+p.o).toLowerCase().includes(q)));
-  if(!ps.length){$('#list').innerHTML='<p class="empty">No posts match these filters.</p>';return}
-  let h='',cm='',cw=0;
+  if(!S.posts.length){$('#list').innerHTML=`<div class="empty"><h2>Your calendar is empty</h2><p>Add an entry with a publish date and a title. Everything else is optional and can be filled in later.</p><button class="btn pri add">Add your first entry</button></div>`;return}
+  const ps=sorted().filter(p=>(ui.month==='all'||mk(p.d)===ui.month)&&(ui.cat==='all'||p.c===ui.cat)&&(ui.status==='all'||p.s===ui.status)&&(!q||[p.t,p.c,p.fm,p.ch,p.o,p.k,p.n].join(' ').toLowerCase().includes(q)));
+  if(!ps.length){$('#list').innerHTML='<p class="empty">No entries match these filters.</p>';return}
+  let h='',cm='',cw='';
   for(const p of ps){
-    if(mk(p.d)!==cm){cm=mk(p.d);cw=0;h+=`<h2 class="mhead">${mName(cm)}</h2>`}
-    if(p.w!==cw){cw=p.w;const wk=S.posts.filter(x=>x.w===cw).map(x=>pd(x.d));const a=wk[0],b=wk[wk.length-1];
-      h+=`<p class="whead">Week ${cw} · ${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}</p>`}
+    if(mk(p.d)!==cm){cm=mk(p.d);cw='';h+=`<h2 class="mhead">${mName(cm)}</h2>`}
+    const ws=weekStart(p.d),wk=iso(ws);
+    if(wk!==cw){cw=wk;const we=new Date(ws);we.setDate(we.getDate()+6);h+=`<p class="whead">Week of ${ws.getDate()} ${MON[ws.getMonth()]} – ${we.getDate()} ${MON[we.getMonth()]}</p>`}
     h+=rowHtml(p);
   }
   $('#list').innerHTML=h;
 }
 function renderCalendar(){
-  $('#view').innerHTML=`<div class="filters">
+  const ms=months();if(ui.month!=='all'&&!ms.includes(ui.month))ui.month='all';
+  const cats=[...new Set(S.posts.map(p=>p.c).filter(Boolean))].sort();if(ui.cat!=='all'&&!cats.includes(ui.cat))ui.cat='all';
+  $('#view').innerHTML=(S.posts.length?`<div class="filters">
   <button class="chip" data-m="all" aria-pressed="${ui.month==='all'}">All months</button>
-  ${months.map(k=>`<button class="chip" data-m="${k}" aria-pressed="${ui.month===k}">${FULL[+k.slice(5)-1]}</button>`).join('')}
-  <select id="pf" aria-label="Pillar"><option value="all">All pillars</option>${Object.keys(PC).map(x=>`<option${ui.pillar===x?' selected':''}>${x}</option>`).join('')}</select>
-  <input id="q" class="srch" type="search" placeholder="Search posts, channels, owners" aria-label="Search" value="${esc(ui.q)}">
-  </div><div id="list"></div>`;
+  ${ms.map(k=>`<button class="chip" data-m="${k}" aria-pressed="${ui.month===k}">${mShort(k)}</button>`).join('')}
+  <select id="cf" aria-label="Category"><option value="all">All categories</option>${opts(cats,ui.cat)}</select>
+  <select id="sf" aria-label="Status"><option value="all">All statuses</option>${opts(STATUSES,ui.status)}</select>
+  <input id="q" class="srch" type="search" placeholder="Search entries" aria-label="Search" value="${esc(ui.q)}">
+  </div>`:'')+'<div id="list"></div>';
   renderList();
 }
 function renderReports(){
-  $('#view').innerHTML=months.map(k=>{
+  const ms=months();
+  if(!ms.length){$('#view').innerHTML=`<div class="empty"><h2>No reports yet</h2><p>Each month with entries gets its own report here, with views per post and a monthly total.</p><button class="btn pri add">Add an entry</button></div>`;return}
+  $('#view').innerHTML=ms.map(k=>{
     const s=monthStats(k);const max=Math.max(1,...s.ps.map(p=>p.v||0));
     const top=s.wv.slice().sort((a,b)=>b.v-a.v)[0];
     return `<section class="rep" id="r-${k}"><header><h2>${mName(k)}</h2><button class="btn cp" data-k="${k}">Copy table</button></header>
-    <div class="stats"><div><b>${s.ps.length}</b><span>posts scheduled</span></div><div><b>${s.pub}</b><span>published</span></div><div><b>${fmt(s.views)}</b><span>total views</span></div><div><b>${s.wv.length?fmt(Math.round(s.views/s.wv.length)):'—'}</b><span>avg views per post logged</span></div></div>
+    <div class="stats"><div><b>${s.ps.length}</b><span>entries</span></div><div><b>${s.pub}</b><span>published</span></div><div><b>${fmt(s.views)}</b><span>total views</span></div><div><b>${s.wv.length?fmt(Math.round(s.views/s.wv.length)):'—'}</b><span>avg views per post logged</span></div></div>
     <table class="stack"><thead><tr><th class="d">Date</th><th>Post</th><th>Channel</th><th>Status</th><th class="n">Views</th></tr></thead><tbody>
-    ${s.ps.map(p=>{const d=pd(p.d);return `<tr><td class="d" data-l="Date">${d.getDate()} ${MON[d.getMonth()]}, ${DAY[d.getDay()]}</td><td data-l="Post">${esc(p.t)}</td><td data-l="Channel">${esc(p.ch)}</td><td data-l="Status"><span class="pill" style="--c:${SC[p.s]}">${esc(p.s)}</span></td><td class="n" data-l="Views">${p.v!=null?`<span class="vb"><i><b style="width:${p.v/max*100}%"></b></i>${fmt(p.v)}</span>`:'—'}</td></tr>`}).join('')}
+    ${s.ps.map(p=>{const d=pd(p.d);return `<tr><td class="d" data-l="Date">${d.getDate()} ${MON[d.getMonth()]}, ${DAY[d.getDay()]}</td><td data-l="Post">${esc(p.t)}</td><td data-l="Channel">${esc(p.ch)}</td><td data-l="Status"><span class="pill" style="--c:${SC[p.s]||'#6b7280'}">${esc(p.s)}</span></td><td class="n" data-l="Views">${p.v!=null?`<span class="vb"><i><b style="width:${p.v/max*100}%"></b></i>${fmt(p.v)}</span>`:'—'}</td></tr>`}).join('')}
     </tbody><tfoot><tr><td colspan="4">Total views</td><td class="n">${fmt(s.views)}</td></tr></tfoot></table>
     <p class="note">${top?`Top post: ${esc(top.t)} (${fmt(top.v)} views).`:`No views logged for ${FULL[+k.slice(5)-1]} yet. Enter them on the Calendar tab as posts go live.`}</p></section>`}).join('');
 }
+function openForm(id){
+  editId=id;delArm=false;
+  const cats=[...new Set([...Object.keys(CAT),...S.posts.map(x=>x.c).filter(Boolean)])];
+  const p=id!=null?S.posts.find(x=>x.id===id):{d:iso(new Date()),t:'',c:'',fm:'',ch:'',s:'Idea',o:'',k:'',cta:'',n:'',v:null};
+  $('#frm').innerHTML=`<div class="fh"><h2 id="dlgt">${id!=null?'Edit entry':'Add entry'}</h2><button class="btn" type="button" id="cls" aria-label="Close">Close</button></div>
+  <div class="fg">
+  <label>Publish date <span class="req">*</span><input name="d" type="date" required value="${esc(p.d)}"></label>
+  <label>Status<select name="s">${opts(STATUSES,p.s)}</select></label>
+  <label class="w">Title <span class="req">*</span><input name="t" required value="${esc(p.t)}" placeholder="What the post is called"></label>
+  <label>Category<select name="c"><option value="">None</option>${opts(cats,p.c)}<option value="__other">Other…</option></select></label>
+  <label id="cxl" hidden>New category<input name="cx" placeholder="Type a category"></label>
+  <label>Format<input name="fm" list="dl-fm" value="${esc(p.fm)}" placeholder="e.g. Carousel"></label>
+  <label>Channel<input name="ch" list="dl-ch" value="${esc(p.ch)}" placeholder="e.g. LinkedIn"></label>
+  <label>Owner<input name="o" value="${esc(p.o)}" placeholder="Who's responsible"></label>
+  <label class="w">Key message<textarea name="k" placeholder="The one thing readers should take away">${esc(p.k)}</textarea></label>
+  <label>Call to action<input name="cta" value="${esc(p.cta)}" placeholder="e.g. Book a demo"></label>
+  <label>Views<input name="v" type="number" min="0" step="1" inputmode="numeric" value="${p.v??''}" placeholder="Once live"></label>
+  <label class="w">Notes<textarea name="n">${esc(p.n)}</textarea></label>
+  ${dl('dl-fm',SUG.fm,'fm')}${dl('dl-ch',SUG.ch,'ch')}
+  </div>
+  <div class="ff">${id!=null?'<button class="btn del" type="button" id="del">Delete entry</button>':''}<span class="r"><button class="btn" type="button" id="cnc">Cancel</button><button class="btn pri" type="submit">${id!=null?'Update entry':'Add entry'}</button></span></div>`;
+  const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}
+  $('#frm [name=t]').focus();
+}
+const closeForm=()=>{const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}};
 function renderBar(){
   const n=dirty();const bar=$('#bar');
   if(!n&&!msg){bar.classList.remove('on');return}
   bar.classList.add('on');
   if(!n){$('#barin').innerHTML=`<span>${esc(msg)}</span>`;return}
-  let note=`${n} unsaved ${n===1?'change':'changes'}`,save='';
+  let note='You have unsaved changes',save='';
   if(artState==='ok')save='<button class="btn pri" id="save">Save for everyone</button>';
   else if(artState==='wait')save='<button class="btn pri" disabled>Connecting…</button>';
-  else note+=' · saving isn\'t available in this view, so changes stay on this screen';
+  else save='<button class="btn pri" id="lsave">Save</button>';
   if(msg)note+=' · '+esc(msg);
   $('#barin').innerHTML=`<span>${note}</span><span class="acts"><button class="btn" id="discard">Discard</button>${save}</span>`;
 }
 function route(){
   const tab=location.hash==='#reports'?'reports':'calendar';
-  for(const t of ['calendar','reports'])$('#t-'+t).toggleAttribute('aria-current',t===tab),t===tab&&$('#t-'+t).setAttribute('aria-current','page');
+  for(const t of ['calendar','reports']){const a=$('#t-'+t);if(t===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   tab==='reports'?renderReports():renderCalendar();
 }
+function changed(){msg='';renderSum();route();renderBar()}
 function all(){renderUpd();renderSum();route();renderBar()}
 function build(){
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
@@ -246,32 +276,52 @@ function today(){const t=new Date();return `${t.getDate()} ${MON[t.getMonth()]} 
 const find=el=>S.posts.find(p=>p.id===+el.closest('.post').dataset.id);
 
 document.addEventListener('click',e=>{
-  const go=e.target.closest('[data-go]');
+  const t=e.target;
+  if(t.closest('.add')){openForm(null);return}
+  if(t.closest('.ed')){openForm(find(t).id);return}
+  if(t.id==='cls'||t.id==='cnc'){closeForm();return}
+  if(t.id==='del'){
+    if(!delArm){delArm=true;t.textContent='Click again to delete';return}
+    S.posts=S.posts.filter(p=>p.id!==editId);closeForm();changed();return}
+  const go=t.closest('[data-go]');
   if(go){const k=go.dataset.go;if(location.hash!=='#reports')location.hash='reports';else route();requestAnimationFrame(()=>document.getElementById('r-'+k)?.scrollIntoView({behavior:'smooth'}));return}
-  const ch=e.target.closest('.chip');
+  const ch=t.closest('.chip');
   if(ch){ui.month=ch.dataset.m;keepUi();document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===ch));renderList();return}
-  const cp=e.target.closest('.cp');
+  const cp=t.closest('.cp');
   if(cp){const s=monthStats(cp.dataset.k);const txt=['Date\tPost\tChannel\tStatus\tViews',...s.ps.map(p=>[p.d,p.t,p.ch,p.s,p.v??''].join('\t')),['','Total views','','',s.views].join('\t')].join('\n');
     navigator.clipboard.writeText(txt).then(()=>cp.textContent='Copied',()=>cp.textContent='Copy blocked').finally(()=>setTimeout(()=>cp.textContent='Copy table',1800));return}
-  if(e.target.id==='discard'){S=clone(saved);msg='';all();return}
-  if(e.target.id==='save'&&art){
-    const b=e.target;b.disabled=true;b.textContent='Saving…';S.updated=today();
-    art.publish(build()).then(()=>{msg='Saved'}).catch(err=>{const c=String(err&&(err.code||err.message)||'');S.updated=saved.updated;
+  if(t.id==='lsave'){S.updated=today();try{localStorage.setItem('cc-data',JSON.stringify(S));saved=clone(S);msg='Saved in this browser'}catch(err){msg='Couldn\'t save in this browser'}renderUpd();renderBar();return}
+  if(t.id==='discard'){S=clone(saved);msg='';all();return}
+  if(t.id==='save'&&art){
+    t.disabled=true;t.textContent='Saving…';saving=true;const prev=S.updated;S.updated=today();
+    art.publish(build()).then(()=>{msg='Saved'}).catch(err=>{const c=String(err&&(err.code||err.message)||'');S.updated=prev;saving=false;
       msg=/conflict/i.test(c)?'Someone else saved at the same time; reloading their version':/not_granted|not_writer/i.test(c)?'You can view this calendar but not save changes':'Couldn\'t save. Try again';renderBar()});
   }
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='frm')return;e.preventDefault();
+  const f=e.target,g=k=>f.elements[k].value.trim();
+  if(!g('d')||!g('t')){(g('d')?f.elements.t:f.elements.d).focus();f.elements[g('d')?'t':'d'].setAttribute('aria-invalid','true');return}
+  const vv=g('v');
+  const cv=f.elements.c.value,rec={d:g('d'),t:g('t'),c:cv==='__other'?g('cx'):cv,fm:g('fm'),ch:g('ch'),s:f.elements.s.value,o:g('o'),k:g('k'),cta:g('cta'),n:g('n'),v:vv===''||isNaN(+vv)?null:Math.max(0,Math.round(+vv))};
+  if(editId!=null)Object.assign(S.posts.find(p=>p.id===editId),rec);
+  else S.posts.push(Object.assign({id:S.posts.reduce((m,p)=>Math.max(m,p.id),0)+1},rec));
+  closeForm();changed();
 });
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='q'){ui.q=t.value;renderList();return}
-  if(t.classList.contains('vw')){const p=find(t);const v=t.value.trim();p.v=v===''||isNaN(+v)?null:Math.max(0,Math.round(+v));msg='';renderSum();renderBar();return}
-  if(t.classList.contains('own')){find(t).o=t.value;msg='';renderBar()}
+  if(t.classList.contains('vw')){const p=find(t);const v=t.value.trim();p.v=v===''||isNaN(+v)?null:Math.max(0,Math.round(+v));msg='';renderSum();renderBar()}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='pf'){ui.pillar=t.value;keepUi();renderList();return}
+  if(t.name==='c'&&t.closest('#frm')){const l=$('#cxl');l.hidden=t.value!=='__other';if(!l.hidden)l.querySelector('input').focus();return}
+  if(t.id==='cf'){ui.cat=t.value;keepUi();renderList();return}
+  if(t.id==='sf'){ui.status=t.value;keepUi();renderList();return}
   if(t.classList.contains('st')){find(t).s=t.value;t.style.setProperty('--c',SC[t.value]);msg='';renderSum();renderBar()}
 });
 addEventListener('hashchange',route);
+addEventListener('beforeunload',e=>{if(dirty()&&!saving){e.preventDefault();e.returnValue=''}});
 all();
 try{const u=window.claude&&window.claude.use?window.claude.use('artifact'):null;
   Promise.resolve(u).then(a=>{art=a;artState=a?'ok':'none';renderBar()},()=>{artState='none';renderBar()})}catch(e){artState='none'}
